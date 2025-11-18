@@ -1,0 +1,88 @@
+<head>
+  <style>
+    d-v{
+      border:solid;
+    }
+  </style>
+</head>
+<body>
+  <p>
+    <d-v contenteditable id="neg">0</d-v>
+    <d-v contenteditable id="pos">0</d-v>
+  </p>
+  <pre contenteditable id="program">
+e0lA0lA
+d0re1re
+c0rd1rd
+b0rc1rc
+a0rb1rb
+
+A1re0lB
+B1rd0lC
+C1rc0lD
+D1rb0rh
+  </pre>
+  <p contenteditable id="pointer">0</p>
+  <p contenteditable id="state">a</p>
+  <button onclick="step()">step</button>
+  <button id="r" onclick="addloop()">run</button>
+  <button onclick="pause()">pause</button>
+  <script>
+    function step(){
+      // built-in halt
+      if(state.innerText == "h"){
+        pause();
+        return;
+      }
+      // make sure the tape, pointer, state, and program is up-to-date with user input
+      window.mem=pos.innerText.split("");
+      window.negmem=neg.innerText.split("").reverse();
+      window.ptr = pointer.innerText-0;
+      let ir = program.innerText.split(/\s/).filter(_=>_[0]==state.innerText)[0].split("");
+      
+      // decide which operation to do based on state and cell value
+      if(readcell()=="1"){
+        ir = ir.slice(4,7);
+      }else{
+        ir = ir.slice(1,4);
+      }
+      
+      // run the operation and update displays
+      writecell(ir[0]);
+      if(ir[1]=="l") ptr--;
+      else ptr++;
+      pointer.innerText = ptr;
+      state.innerText = ir[2];
+    }
+    // these functions interact with the tape and makes sure the display is up-to-date
+    function readcell(){
+      if(ptr>=0) return mem[ptr];
+      return negmem[~ptr];
+    }
+    function writecell(value){
+      if (ptr >= 0) mem[ptr] = value;
+      else negmem[~ptr] = value;
+      for(let i = 0; i < mem.length; i++){
+        mem[i] = mem[i]=="1"?"1":"0";
+      }
+      for (let i = 0; i < negmem.length; i++){
+        negmem[i] = negmem[i]=="1"?"1":"0";
+      }
+      pos.innerText = mem.join("");
+      neg.innerText = negmem.reverse().join("");
+    }
+    // these functions make absolute certain that no loops are running without being stoppable
+    window.loops = [];
+    function addloop(){
+      loops.push(setInterval(step, 1000));
+      r.innerText = "run faster";
+    }
+    function pause(){
+      for(let i = 0; i < loops.length; i++){
+        clearInterval(loops[i]);
+      }
+      loops = [];
+      r.innerText = "run";
+    }
+  </script>
+</body>
